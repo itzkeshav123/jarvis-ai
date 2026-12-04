@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI Assistant</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #030b18;
+  color: #63d8ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+  margin: 0;
+}
+
+h1 {
+  letter-spacing: 7px;
+  margin-top: 35px;
+  text-shadow: 0 0 15px #00aaff;
+}
+
+#orb {
+  width: 180px;
+  height: 180px;
+  border: 3px solid #20bfff;
+  border-radius: 50%;
+  margin: 35px auto;
+  box-shadow: 0 0 35px #008cff;
+  display: grid;
+  place-items: center;
+  font-size: 65px;
+}
+
+#status { color: #00ffb3; }
+
+#answer {
+  color: white;
+  margin: 25px auto;
+  max-width: 450px;
+  line-height: 1.6;
+  min-height: 50px;
+}
+
+button, input {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #20bfff;
+  background: #071c32;
+  color: white;
+  margin: 6px;
+  font-size: 16px;
+}
+
+button { cursor: pointer; }
+
+input { width: 65%; }
+
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+
+<div id="orb">◉</div>
+
+<h3 id="status">SYSTEM STANDBY</h3>
+
+<p id="answer">
+Hello! I am JARVIS. How can I help you?
+</p>
+
+<button onclick="activate()">
+ACTIVATE VOICE
+</button>
+
+<br>
+
+<input id="command" placeholder="Type your command">
+
+<button onclick="typedCommand()">SEND</button>
+
+<br>
+
+<button onclick="stopJarvis()">STOP</button>
+
+<p id="clock"></p>
+
+<script>
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+let recognition;
+let active = false;
+
+function speak(message) {
+  document.getElementById("answer").textContent = message;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+  speech.lang = "en-IN";
+  speech.rate = 0.95;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function respond(command) {
+
+  command = command.toLowerCase().trim();
+
+  if (command.includes("time")) {
+    speak("The time is " + new Date().toLocaleTimeString());
+  }
+
+  else if (command.includes("date")) {
+    speak("Today is " + new Date().toDateString());
+  }
+
+  else if (command.includes("hello")) {
+    speak("Hello! I am JARVIS. How can I help you?");
+  }
+
+  else if (command.includes("how are you")) {
+    speak("I am functioning perfectly. Thank you!");
+  }
+
+  else if (command.includes("open youtube")) {
+    speak("Opening YouTube.");
+    window.open("https://www.youtube.com", "_blank");
+  }
+
+  else {
+    speak("I heard " + command +
+    ". My advanced AI brain is coming soon.");
+  }
+}
+
+function activate() {
+
+  if (!SpeechRecognition) {
+    speak("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  if (active) return;
+
+  active = true;
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    document.getElementById("status").textContent =
+    "LISTENING FOR HEY JARVIS";
+  };
+
+  recognition.onresult = function(event) {
+
+    const result =
+    event.results[event.results.length - 1];
+
+    if (!result.isFinal) return;
+
+    const words = result[0].transcript.toLowerCase();
+
+    document.getElementById("status").textContent =
+    "HEARD: " + words;
+
+    if (words.includes("hey jarvis")) {
+
+      const command =
+      words.replace("hey jarvis", "").trim();
+
+      if (command) {
+        respond(command);
+      } else {
+        speak("Yes, I am listening.");
+      }
+    }
+  };
+
+  recognition.onerror = function(event) {
+    document.getElementById("status").textContent =
+    "VOICE ERROR: " + event.error;
+  };
+
+  recognition.onend = function() {
+    if (active) {
+      setTimeout(function() {
+        if (active) {
+          try { recognition.start(); } catch(e) {}
+        }
+      }, 1000);
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch(e) {
+    speak("Please try again.");
+  }
+}
+
+function stopJarvis() {
+  active = false;
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  document.getElementById("status").textContent =
+  "SYSTEM STANDBY";
+}
+
+function typedCommand() {
+  const value =
+  document.getElementById("command").value;
+
+  if (value) respond(value);
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+  new Date().toLocaleString();
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+</script>
+
+</body>
+</html>
